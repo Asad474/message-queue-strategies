@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+commit_msg=$(cat "$1")
+if [[ ! $commit_msg =~ ^(feat|fix|docs|style|refactor|test|chore|perf|ci|build|revert):[[:space:]].+$ ]]; then
+  echo "❌ Invalid commit message!"
+  echo "Your message: $commit_msg"
+  echo ""
+  echo "Valid format : <type>: <description>"
+  echo "Example      : feat: add redis strategy"
+  exit 1
+fi
+echo "✅ Commit message OK"
