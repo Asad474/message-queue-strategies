@@ -8,3 +8,10 @@ services:
     ports:
       - '5672:5672' # For your app
       - '15672:15672' # For you to check queues (optional)
+
+  # Redis Service
+  redis:
+    image: redis:alpine
+    container_name: mq-redis
+    ports:
+      - '6379:6379' # For your app

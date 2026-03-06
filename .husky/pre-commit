@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 echo "Running pre-commit checks..."
 npm run lint || exit 1
+npm run test || exit 1
 git add .
 echo "✅ All checks passed!"

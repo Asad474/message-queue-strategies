@@ -14,7 +14,6 @@ A TypeScript implementation of the **Strategy** and **Factory** design patterns 
 - [Project Structure](#project-structure)
 - [Getting Started](#getting-started)
 - [Usage](#usage)
-- [Running the Scripts](#running-the-scripts)
 
 ---
 
