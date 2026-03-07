@@ -1,6 +1,6 @@
-# Stage 1 - Build Stage
+# ─── Build Stage ──────────────────────────────────────────────────────────────
 
-FROM node:22-alpine AS build
+FROM node:25-alpine AS build
 
 WORKDIR /app
 
@@ -12,22 +12,5 @@ RUN npm install
 # Copy source code
 COPY src/ ./src/
 
+# Build the library (generates dist/ with .js and .d.ts files)
 RUN npm run build
-
-# Stage 2 - Production Stage
-
-FROM node:22-alpine AS production
-
-WORKDIR /app
-
-# Install only production dependencies
-COPY package*.json .
-RUN npm ci --only=production --ignore-scripts && \
-    npm cache clean --force && \
-    rm -rf /tmp/*
-
-# Copy built files from the build stage
-COPY --from=build /app/dist ./dist
-
-EXPOSE 3000
-CMD ["node", "dist/index.js"]

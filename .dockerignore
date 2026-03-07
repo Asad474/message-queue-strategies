@@ -1,0 +1,45 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+
+# coverage
+coverage/
+
+# environment files
+.env
+.env.*
+
+# git
+.git/
+.gitignore
+
+# husky
+.husky/
+
+# logs
+logs/
+*.log
+
+# editor
+.vscode/
+.idea/
+
+# os
+.DS_Store
+Thumbs.db
+
+# config files not needed in docker
+.eslintrc
+eslint.config.mjs
+.prettierrc
+README.md
+docker-compose.yml
+.dockerignore
+Dockerfile
+
+# tests
+__tests__/
+jest.config.ts
+coverage/
