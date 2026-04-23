@@ -1,16 +1,28 @@
 # ─── Build Stage ──────────────────────────────────────────────────────────────
 
-FROM node:25-alpine AS build
+FROM node:18-alpine AS build
 
 WORKDIR /app
 
-# Install dependencies
 COPY package*.json .
 COPY tsconfig.json .
-RUN npm install
 
-# Copy source code
+RUN npm ci
+
 COPY src/ ./src/
 
-# Build the library (generates dist/ with .js and .d.ts files)
 RUN npm run build
+
+# ─── Production Stage ─────────────────────────────────────────────────────────
+
+
+WORKDIR /app
+
+COPY package*.json .
+
+RUN npm ci --omit=dev && \\
+    npm cache clean --force
+
+COPY --from=build /app/dist ./dist
+
+USER node

@@ -1,4 +1,5 @@
 import { BROKER_TYPES } from './constants/broker';
+import { MessageBrokerContext } from './context/message-broker.context';
 import { QueueFactory } from './factories/queue.factory';
 import logger from './logger';
 
@@ -6,31 +7,31 @@ async function main(): Promise<void> {
   // ─── Memory Strategy ───────────────────────────────────────────────
   logger.info('Testing MemoryStrategy...');
   const memoryStrategy = QueueFactory.create(BROKER_TYPES.MEMORY);
-  await memoryStrategy.connect();
+  const context = new MessageBrokerContext(memoryStrategy); // ← Context with strategy
 
-  await memoryStrategy.subscribe('memory-queue', async (msg) => {
+  await context.connect();
+  await context.subscribe('memory-queue', async (msg) => {
     logger.info(`Memory received: ${JSON.stringify(msg.content)}`);
   });
+  await context.publish('memory-queue', { hello: 'from memory' });
+  await context.disconnect();
 
-  await memoryStrategy.publish('memory-queue', { hello: 'from memory' });
-  await memoryStrategy.disconnect();
-
-  // ─── Redis Strategy ────────────────────────────────────────────────
+  // ─── Redis Strategy (swap at runtime!) ────────────────────────────
   logger.info('Testing RedisStrategy...');
   const redisStrategy = QueueFactory.create(BROKER_TYPES.REDIS, {
     host: process.env.REDIS_HOST,
     port: Number(process.env.REDIS_PORT),
   });
-  await redisStrategy.connect();
 
-  await redisStrategy.subscribe('redis-queue', async (msg) => {
+  context.setStrategy(redisStrategy); // ← Runtime strategy swap!
+
+  await context.connect();
+  await context.subscribe('redis-queue', async (msg) => {
     logger.info(`Redis received: ${JSON.stringify(msg.content)}`);
   });
-
-  await redisStrategy.publish('redis-queue', { hello: 'from redis' });
-
+  await context.publish('redis-queue', { hello: 'from redis' });
   await new Promise<void>((resolve) => setTimeout(resolve, 1000));
-  await redisStrategy.disconnect();
+  await context.disconnect();
 
   // ─── RabbitMQ Strategy ─────────────────────────────────────────────
   logger.info('Testing RabbitMQStrategy...');
@@ -40,16 +41,16 @@ async function main(): Promise<void> {
     username: process.env.RABBITMQ_USER,
     password: process.env.RABBITMQ_PASSWORD,
   });
-  await rabbitStrategy.connect();
 
-  await rabbitStrategy.subscribe('rabbitmq-queue', async (msg) => {
+  context.setStrategy(rabbitStrategy); // ← Another runtime swap!
+
+  await context.connect();
+  await context.subscribe('rabbitmq-queue', async (msg) => {
     logger.info(`RabbitMQ received: ${JSON.stringify(msg.content)}`);
   });
-
-  await rabbitStrategy.publish('rabbitmq-queue', { hello: 'from rabbitmq' });
-
+  await context.publish('rabbitmq-queue', { hello: 'from rabbitmq' });
   await new Promise<void>((resolve) => setTimeout(resolve, 1000));
-  await rabbitStrategy.disconnect();
+  await context.disconnect();
 }
 
 main().catch((error) => {
